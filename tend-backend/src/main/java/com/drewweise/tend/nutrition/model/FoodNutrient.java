@@ -10,9 +10,7 @@ import java.math.BigDecimal;
 @Entity
 @Table(
         name = "food_nutrients",
-        uniqueConstraints = @UniqueConstraint(
-                columnNames = {"food_id", "nutrient_id"}
-        )
+        uniqueConstraints = @UniqueConstraint(columnNames = {"food_id", "nutrient_id"})
 )
 @Getter
 public class FoodNutrient {

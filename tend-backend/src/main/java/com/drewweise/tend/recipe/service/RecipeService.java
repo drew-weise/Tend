@@ -10,7 +10,7 @@ import com.drewweise.tend.preparation.model.FoodPreparation;
 import com.drewweise.tend.preparation.repository.FoodPreparationRepository;
 import com.drewweise.tend.recipe.dto.RecipeRequest;
 import com.drewweise.tend.recipe.dto.RecipeResponse;
-import com.drewweise.tend.recipe.model.Recipe;
+import com.drewweise.tend.recipe.model.SavedRecipe;
 import com.drewweise.tend.recipe.repository.RecipeRepository;
 import com.drewweise.tend.user.model.User;
 import com.drewweise.tend.user.repository.UserRepository;
@@ -155,7 +155,7 @@ public class RecipeService {
         }
 
         // Automatically add the new recipe to the user's collection.
-        Recipe savedRecipe = new Recipe(user, recipe);
+        SavedRecipe savedRecipe = new SavedRecipe(user, recipe);
 
         return toResponse(
                 savedRecipeRepository.save(savedRecipe)
@@ -198,7 +198,7 @@ public class RecipeService {
             );
         }
 
-        Recipe savedRecipe = new Recipe(user, food);
+        SavedRecipe savedRecipe = new SavedRecipe(user, food);
 
         return toResponse(
                 savedRecipeRepository.save(savedRecipe)
@@ -210,7 +210,7 @@ public class RecipeService {
             Integer userId,
             Integer savedRecipeId
     ) {
-        Recipe savedRecipe = savedRecipeRepository
+        SavedRecipe savedRecipe = savedRecipeRepository
                 .findBySavedRecipeIdAndUser_UserId(
                         savedRecipeId,
                         userId
@@ -223,7 +223,7 @@ public class RecipeService {
         savedRecipeRepository.delete(savedRecipe);
     }
 
-    private RecipeResponse toResponse(Recipe savedRecipe) {
+    private RecipeResponse toResponse(SavedRecipe savedRecipe) {
         return new RecipeResponse(
                 savedRecipe.getSavedRecipeId(),
                 savedRecipe.getFood().getFoodId(),

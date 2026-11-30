@@ -1,7 +1,7 @@
 
 package com.drewweise.tend.recipe.repository;
 
-import com.drewweise.tend.recipe.model.Recipe;
+import com.drewweise.tend.recipe.model.SavedRecipe;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -13,7 +13,7 @@ import java.util.Optional;
  * saved to a user's personal collection.
  */
 public interface RecipeRepository
-        extends JpaRepository<Recipe, Integer> {
+        extends JpaRepository<SavedRecipe, Integer> {
 
     /**
      * Retrieves all recipes saved by a user.
@@ -23,7 +23,7 @@ public interface RecipeRepository
      * avoiding N+1 queries.
      */
     @EntityGraph(attributePaths = {"food"})
-    List<Recipe> findByUser_UserId(Integer userId);
+    List<SavedRecipe> findByUser_UserId(Integer userId);
 
     /**
      * Checks whether a user has already saved
@@ -40,7 +40,7 @@ public interface RecipeRepository
      * Used to ensure users can only remove
      * recipes from their own collection.
      */
-    Optional<Recipe> findBySavedRecipeIdAndUser_UserId(
+    Optional<SavedRecipe> findBySavedRecipeIdAndUser_UserId(
             Integer savedRecipeId,
             Integer userId
     );
