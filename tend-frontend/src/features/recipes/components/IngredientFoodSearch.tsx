@@ -6,6 +6,11 @@ interface FoodResult {
     name: string
 }
 
+interface UsdaFood {
+    fdcId: string
+    description: string
+}
+
 interface Props {
     name: string
     selected: boolean
@@ -14,42 +19,57 @@ interface Props {
     onSelect: (food: FoodResult) => void
 }
 
-export default function IngredientFoodSearch({ name, selected, label, onQueryChange, onSelect }: Props) {
+export default function IngredientFoodSearch({
+                                                 name,
+                                                 selected,
+                                                 label,
+                                                 onQueryChange,
+                                                 onSelect,
+                                             }: Props) {
     const { apiFetch } = useApi()
-    const [results, setResults] = useState<FoodResult[]>([])
+    const [results, setResults] = useState<UsdaFood[]>([])
     const [status, setStatus] = useState('')
 
-    useEffect(() => {
-        const controller = new AbortController()
-        const query = name.trim()
-        if (selected || query.length < 2) return
+    const query = name.trim()
+    const canSearch = !selected && query.length >= 2
 
-        const timer = window.setTimeout(async () => {
+    useEffect(() => {
+        if (!canSearch) return
+
+        const controller = new AbortController()
+
+        const timer = setTimeout(async () => {
             setStatus('Searching foods…')
+
             try {
                 const response = await apiFetch(
-                    `/api/foods/search?q=${encodeURIComponent(query)}`, { signal: controller.signal }
+                    `/api/foods/search?q=${encodeURIComponent(query)}`,
+                    { signal: controller.signal }
                 )
-                const usda: { fdcId: string; description: string }[] = await response.json()
-                const foods: FoodResult[] = usda.map(food => ({
-                    usdaFdcId: food.fdcId, name: food.description,
-                }))
-                if (!controller.signal.aborted) {
-                    setResults(foods)
-                    setStatus(foods.length ? '' : 'No matching foods. Try another search.')
-                }
+
+                const foods: UsdaFood[] = await response.json()
+
+                if (controller.signal.aborted) return
+
+                setResults(foods)
+                setStatus(
+                    foods.length
+                        ? 'Choose a food from the results.'
+                        : 'No matching foods.'
+                )
             } catch {
-                if (!controller.signal.aborted) {
-                    setResults([])
-                    setStatus('Could not search foods. Edit the search to try again.')
-                }
+                if (controller.signal.aborted) return
+
+                setResults([])
+                setStatus('Could not search foods.')
             }
-        }, 300)
+        }, 150)
+
         return () => {
-            window.clearTimeout(timer)
+            clearTimeout(timer)
             controller.abort()
         }
-    }, [name, selected, apiFetch])
+    }, [query, canSearch, apiFetch])
 
     return (
         <div>
@@ -66,26 +86,35 @@ export default function IngredientFoodSearch({ name, selected, label, onQueryCha
                 autoComplete="off"
                 className="w-full min-w-0 rounded-xl border border-primary/15 bg-white/70 px-4 py-3 text-sm text-ink outline-none placeholder:text-primary/50 focus:border-primary/60"
             />
-            {selected ? (
-                <p className="mt-2 text-xs text-primary">Selected food. Edit the name to search again.</p>
-            ) : name.trim().length >= 2 ? (
-                <div>
-                    <p role="status" className="mt-2 text-xs text-primary">{status || 'Choose a food from the results.'}</p>
-                    {results.length > 0 && (
-                        <ul aria-label={`${label} results`} className="mt-2 max-h-60 overflow-y-auto rounded-xl border border-primary/15 bg-white">
-                            {results.map(food => (
-                                <li key={food.usdaFdcId}>
-                                    <button type="button" onClick={() => onSelect(food)}
-                                        className="w-full px-4 py-3 text-left text-sm hover:bg-surface focus:bg-surface">
-                                        {food.name}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
-            ) : (
-                <p className="mt-2 text-xs text-primary">Type at least two characters, then select a food.</p>
+
+            <p role="status" className="mt-2 text-xs text-primary">
+                {selected
+                    ? 'Selected food. Edit the name to search again.'
+                    : canSearch
+                        ? status || 'Choose a food from the results.'
+                        : 'Type at least two characters, then select a food.'}
+            </p>
+
+            {canSearch && results.length > 0 && (
+                <ul
+                    aria-label={`${label} results`}
+                    className="mt-2 max-h-60 overflow-y-auto rounded-xl border border-primary/15 bg-white"
+                >
+                    {results.map(food => (
+                        <li key={food.fdcId}>
+                            <button
+                                type="button"
+                                onClick={() => onSelect({
+                                    usdaFdcId: food.fdcId,
+                                    name: food.description,
+                                })}
+                                className="w-full px-4 py-3 text-left text-sm hover:bg-surface focus:bg-surface"
+                            >
+                                {food.description}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
             )}
         </div>
     )

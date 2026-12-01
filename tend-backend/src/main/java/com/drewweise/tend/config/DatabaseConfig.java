@@ -46,12 +46,6 @@ public class DatabaseConfig {
     }
 
     @Bean
-    @Primary
-    public JdbcTemplate tendJdbcTemplate(@Qualifier("tendDataSource") DataSource source) {
-        return new JdbcTemplate(source);
-    }
-
-    @Bean
     public JdbcTemplate usdaJdbcTemplate(@Qualifier("usdaDataSource") DataSource source) {
         return new JdbcTemplate(source);
     }
