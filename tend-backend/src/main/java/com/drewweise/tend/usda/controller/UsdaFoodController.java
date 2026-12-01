@@ -20,8 +20,7 @@ public class UsdaFoodController {
     }
 
     @GetMapping("/search")
-    public List<UsdaFoodSearchResult> search(
-            @RequestParam String q) {
+    public List<UsdaFoodSearchResult> search(@RequestParam String q) {
 
         return repository.search(q);
     }
