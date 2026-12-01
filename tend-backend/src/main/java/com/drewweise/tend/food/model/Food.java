@@ -33,25 +33,19 @@ public class Food {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    // Null not every food has instructions
+    @Setter
+    @Column(columnDefinition = "TEXT")
+    private String instructions;
+
     // Null for shared or system foods.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
 
-    // References the original food when a user creates a copy.
-    @Setter
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "source_food_id")
-    private Food sourceFood;
-
     // Number of portions produced by this food.
     @Column(name = "yield_servings", nullable = false)
     private BigDecimal yieldServings = BigDecimal.ONE;
-
-    // Original USDA identifier, if imported from FoodData Central.
-    @Setter
-    @Column(name = "usda_fdc_id", unique = true)
-    private Long usdaFdcId;
 
     // Required by JPA/Hibernate.
     protected Food() {

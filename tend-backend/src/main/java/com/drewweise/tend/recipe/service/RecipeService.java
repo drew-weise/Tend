@@ -6,8 +6,6 @@ import com.drewweise.tend.usda.repository.UsdaFoodRepository;
 import com.drewweise.tend.recipe.model.RecipeIngredient;
 import com.drewweise.tend.recipe.repository.RecipeIngredientRepository;
 import com.drewweise.tend.food.repository.FoodRepository;
-import com.drewweise.tend.preparation.model.FoodPreparation;
-import com.drewweise.tend.preparation.repository.FoodPreparationRepository;
 import com.drewweise.tend.recipe.dto.RecipeRequest;
 import com.drewweise.tend.recipe.dto.RecipeResponse;
 import com.drewweise.tend.recipe.model.SavedRecipe;
@@ -30,7 +28,6 @@ public class RecipeService {
     private final RecipeRepository savedRecipeRepository;
     private final FoodRepository foodRepository;
     private final RecipeIngredientRepository recipeFoodRepository;
-    private final FoodPreparationRepository foodPreparationRepository;
     private final UserRepository userRepository;
     private final UsdaFoodRepository usdaFoodRepository;
 
@@ -38,14 +35,12 @@ public class RecipeService {
             RecipeRepository savedRecipeRepository,
             FoodRepository foodRepository,
             RecipeIngredientRepository recipeFoodRepository,
-            FoodPreparationRepository foodPreparationRepository,
             UserRepository userRepository,
             UsdaFoodRepository usdaFoodRepository
     ) {
         this.savedRecipeRepository = savedRecipeRepository;
         this.foodRepository = foodRepository;
         this.recipeFoodRepository = recipeFoodRepository;
-        this.foodPreparationRepository = foodPreparationRepository;
         this.userRepository = userRepository;
         this.usdaFoodRepository = usdaFoodRepository;
     }
@@ -135,24 +130,6 @@ public class RecipeService {
             recipeFoodRepository.save(relationship);
         }
 
-        // Save optional preparation instructions.
-        if (request.instructions() != null) {
-            String instructions = request.instructions()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .map(String::trim)
-                    .filter(step -> !step.isEmpty())
-                    .collect(Collectors.joining("\n"));
-
-            if (!instructions.isBlank()) {
-                FoodPreparation preparation =
-                        new FoodPreparation(recipe);
-
-                preparation.setInstructions(instructions);
-
-                foodPreparationRepository.save(preparation);
-            }
-        }
 
         // Automatically add the new recipe to the user's collection.
         SavedRecipe savedRecipe = new SavedRecipe(user, recipe);
