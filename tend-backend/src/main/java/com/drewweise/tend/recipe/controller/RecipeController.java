@@ -1,4 +1,3 @@
-
 package com.drewweise.tend.recipe.controller;
 
 import com.drewweise.tend.recipe.dto.RecipeRequest;
@@ -29,42 +28,22 @@ public class RecipeController {
     }
 
     @GetMapping
-    public List<RecipeResponse> getSavedRecipes(@AuthenticationPrincipal Jwt jwt) {
+    public List<RecipeResponse> getRecipes(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
         User user = userService.getOrCreateUser(jwt.getSubject());
 
-        return recipeService.getSavedRecipes(user.getUserId());
+        return recipeService.getRecipes(user.getUserId());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RecipeResponse createRecipe(@AuthenticationPrincipal Jwt jwt, @RequestBody RecipeRequest request) {
+    public RecipeResponse createRecipe(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody RecipeRequest request
+    ) {
         User user = userService.getOrCreateUser(jwt.getSubject());
 
-        return recipeService.createRecipe(
-                user.getUserId(),
-                request
-        );
-    }
-
-    @PostMapping("/{foodId}")
-    @ResponseStatus(HttpStatus.CREATED)
-    public RecipeResponse addSavedRecipe(@AuthenticationPrincipal Jwt jwt, @PathVariable Integer foodId) {
-        User user = userService.getOrCreateUser(jwt.getSubject());
-
-        return recipeService.addSavedRecipe(
-                user.getUserId(),
-                foodId
-        );
-    }
-
-    @DeleteMapping("/{savedRecipeId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeSavedRecipe(@AuthenticationPrincipal Jwt jwt, @PathVariable Integer savedRecipeId) {
-        User user = userService.getOrCreateUser(jwt.getSubject());
-
-        recipeService.removeSavedRecipe(
-                user.getUserId(),
-                savedRecipeId
-        );
+        return recipeService.createRecipe(user.getUserId(), request);
     }
 }
