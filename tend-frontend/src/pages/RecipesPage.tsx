@@ -1,19 +1,17 @@
-
 import { useEffect, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
-import RecipeHeader from '../features/recipes/components/RecipeHeader'
-import SavedRecipeCard from '../features/recipes/components/SavedRecipeCard'
-import { getSavedRecipes } from '../features/recipes/api/getSavedRecipes'
+import RecipeCard from '../features/recipes/components/RecipeCard'
+import { getRecipes } from '../features/recipes/api/getRecipes'
 import { useApi } from '../hooks/useApi'
-import type { SavedRecipe } from '../types/SavedRecipe'
+import type { Recipe } from '../types/Recipe'
 
 export default function RecipesPage() {
     const { apiFetch } = useApi()
     const navigate = useNavigate()
 
-    const [recipes, setRecipes] = useState<SavedRecipe[]>([])
+    const [recipes, setRecipes] = useState<Recipe[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [searchQuery, setSearchQuery] = useState('')
@@ -22,7 +20,7 @@ export default function RecipesPage() {
     useEffect(() => {
         const controller = new AbortController()
 
-        getSavedRecipes(apiFetch, controller.signal)
+        getRecipes(apiFetch, controller.signal)
             .then(setRecipes)
             .catch(err => {
                 if (!controller.signal.aborted) {
@@ -46,7 +44,13 @@ export default function RecipesPage() {
         <div className="min-h-dvh bg-canvas px-6 pb-12 pt-24">
             <div className="mx-auto w-full max-w-4xl">
 
-                <RecipeHeader />
+                <header className="mb-12 text-center">
+                    <h1 className="font-serif text-4xl font-normal tracking-tight text-ink">
+                        Recipes
+                    </h1>
+
+                    <div className="mx-auto mt-4 h-px w-9 bg-accent" />
+                </header>
 
                 <section>
                     <div className="mb-6 flex items-center justify-between">
@@ -90,7 +94,9 @@ export default function RecipesPage() {
                     )}
 
                     {isLoading ? (
-                        <p className="text-sm text-primary">Loading recipes...</p>
+                        <p className="text-sm text-primary">
+                            Loading recipes...
+                        </p>
                     ) : error ? (
                         <p className="text-sm text-red-600">{error}</p>
                     ) : recipes.length === 0 ? (
@@ -99,7 +105,7 @@ export default function RecipesPage() {
                                 Your recipe collection is waiting.
                             </p>
                             <p className="mt-3 text-sm text-primary">
-                                Save recipes you love or create something entirely your own.
+                                Create something entirely your own.
                             </p>
                         </div>
                     ) : filteredRecipes.length === 0 ? (
@@ -109,8 +115,8 @@ export default function RecipesPage() {
                     ) : (
                         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                             {filteredRecipes.map(recipe => (
-                                <SavedRecipeCard
-                                    key={recipe.id}
+                                <RecipeCard
+                                    key={recipe.foodId}
                                     recipe={recipe}
                                 />
                             ))}

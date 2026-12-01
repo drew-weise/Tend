@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Plus, Trash2, Check } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -41,6 +40,14 @@ const createEmptyRecipe = (): RecipeDraft => ({
 const inputClass =
     'w-full min-w-0 rounded-xl border border-primary/15 bg-white/70 px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-primary/50 focus:border-primary/60'
 
+function isIngredientInvalid(ingredient: RecipeFood) {
+    return !ingredient.usdaFdcId ||
+        !ingredient.quantity.trim() ||
+        !Number.isFinite(Number(ingredient.quantity)) ||
+        Number(ingredient.quantity) <= 0 ||
+        !ingredient.unit
+}
+
 export default function RecipeEditorPage() {
     const { apiFetch } = useApi()
     const navigate = useNavigate()
@@ -51,87 +58,38 @@ export default function RecipeEditorPage() {
     const [error, setError] = useState('')
     const [attemptedSave, setAttemptedSave] = useState(false)
 
-    const nameInvalid =
-        attemptedSave && !recipe.name.trim()
-
-    const servingsInvalid =
-        attemptedSave &&
-        (!Number.isInteger(recipe.servings) || recipe.servings < 1)
-
+    const nameInvalid = !recipe.name.trim()
+    const servingsInvalid = !Number.isInteger(recipe.servings) || recipe.servings < 1
     const ingredientsInvalid =
-        attemptedSave &&
-        (
-            recipe.ingredients.length === 0 ||
-            recipe.ingredients.some(ingredient =>
-                !ingredient.usdaFdcId ||
-                !ingredient.quantity.trim() ||
-                !Number.isFinite(Number(ingredient.quantity)) ||
-                Number(ingredient.quantity) <= 0 ||
-                !ingredient.unit
-            )
-        )
+        recipe.ingredients.length === 0 || recipe.ingredients.some(isIngredientInvalid)
 
-    function updateRecipe<K extends keyof RecipeDraft>(
-        field: K,
-        value: RecipeDraft[K]
-    ) {
-        setRecipe(previous => ({
-            ...previous,
-            [field]: value,
-        }))
+    function updateRecipe(changes: Partial<RecipeDraft>) {
+        setRecipe(previous => ({ ...previous, ...changes }))
     }
 
     function addIngredient() {
-        updateRecipe('ingredients', [
-            ...recipe.ingredients,
-            createIngredient(),
-        ])
+        updateRecipe({ ingredients: [...recipe.ingredients, createIngredient()] })
     }
 
-    function updateIngredient(
-        id: string,
-        field: 'name' | 'quantity' | 'unit',
-        value: string
-    ) {
-        updateRecipe(
-            'ingredients',
-            recipe.ingredients.map(ingredient =>
-                ingredient.id === id
-                    ? {
-                        ...ingredient,
-                        [field]: value,
-                        ...(field === 'name'
-                            ? { usdaFdcId: null }
-                            : {}),
-                    }
-                    : ingredient
-            )
-        )
+    function updateIngredient(id: string, changes: Partial<RecipeFood>) {
+        setRecipe(previous => ({
+            ...previous,
+            ingredients: previous.ingredients.map(ingredient =>
+                ingredient.id === id ? { ...ingredient, ...changes } : ingredient
+            ),
+        }))
     }
 
     function removeIngredient(id: string) {
-        updateRecipe(
-            'ingredients',
-            recipe.ingredients.filter(
-                ingredient => ingredient.id !== id
-            )
-        )
+        updateRecipe({ ingredients: recipe.ingredients.filter(ingredient => ingredient.id !== id) })
     }
 
     function updateInstruction(index: number, value: string) {
-        updateRecipe(
-            'instructions',
-            recipe.instructions.map((step, i) =>
-                i === index ? value : step
-            )
-        )
+        updateRecipe({ instructions: recipe.instructions.map((step, i) => i === index ? value : step) })
     }
 
     function removeInstruction(index: number) {
-        updateRecipe(
-            'instructions',
-            recipe.instructions.filter((_, i) => i !== index)
-        )
+        updateRecipe({ instructions: recipe.instructions.filter((_, i) => i !== index) })
     }
 
     async function handleSave() {
@@ -139,29 +97,8 @@ export default function RecipeEditorPage() {
         setAttemptedSave(true)
         setError('')
 
-        if (!recipe.name.trim()) {
-            setError('Please enter a recipe name.')
-            return
-        }
-
-        if (!Number.isInteger(recipe.servings) || recipe.servings < 1) {
-            setError('Servings must be a whole number of at least 1.')
-            return
-        }
-
-        if (
-            recipe.ingredients.length === 0 ||
-            recipe.ingredients.some(ingredient =>
-                !ingredient.usdaFdcId ||
-                !ingredient.quantity.trim() ||
-                !Number.isFinite(Number(ingredient.quantity)) ||
-                Number(ingredient.quantity) <= 0 ||
-                !ingredient.unit
-            )
-        ) {
-            setError(
-                'Select a food for every ingredient and enter a positive quantity and unit.'
-            )
+        if (nameInvalid || servingsInvalid || ingredientsInvalid) {
+            setError('Please complete all required recipe fields.')
             return
         }
 
@@ -211,16 +148,16 @@ export default function RecipeEditorPage() {
                                 id="recipe-name"
                                 value={recipe.name}
                                 onChange={event =>
-                                    updateRecipe('name', event.target.value)
+                                    updateRecipe({ name: event.target.value })
                                 }
                                 placeholder="e.g. Creamy Chicken Pasta"
                                 aria-required="true"
-                                aria-invalid={nameInvalid}
+                                aria-invalid={attemptedSave && nameInvalid}
                                 className={`${inputClass} ${
-                                    nameInvalid ? 'border-red-500' : ''
+                                    attemptedSave && nameInvalid ? 'border-red-500' : ''
                                 }`}
                             />
-                            {nameInvalid && (
+                            {attemptedSave && nameInvalid && (
                                 <p className="mt-2 text-xs text-red-600">
                                     Recipe name is required.
                                 </p>
@@ -241,7 +178,7 @@ export default function RecipeEditorPage() {
                                 id="recipe-description"
                                 value={recipe.description}
                                 onChange={event =>
-                                    updateRecipe('description', event.target.value)
+                                    updateRecipe({ description: event.target.value })
                                 }
                                 placeholder="Tell us about your recipe..."
                                 rows={3}
@@ -268,14 +205,11 @@ export default function RecipeEditorPage() {
                                 step={1}
                                 value={recipe.servings}
                                 onChange={event =>
-                                    updateRecipe(
-                                        'servings',
-                                        Number(event.target.value)
-                                    )
+                                    updateRecipe({ servings: Number(event.target.value) })
                                 }
-                                aria-invalid={servingsInvalid}
+                                aria-invalid={attemptedSave && servingsInvalid}
                                 className={`w-20 shrink-0 rounded-lg border bg-white px-2 py-2 text-center text-sm outline-none focus:border-primary/60 ${
-                                    servingsInvalid
+                                    attemptedSave && servingsInvalid
                                         ? 'border-red-500'
                                         : 'border-primary/15'
                                 }`}
@@ -310,15 +244,7 @@ export default function RecipeEditorPage() {
 
                         <div className="space-y-3">
                             {recipe.ingredients.map((ingredient, index) => {
-                                const invalid =
-                                    attemptedSave &&
-                                    (
-                                        !ingredient.usdaFdcId ||
-                                        !ingredient.quantity.trim() ||
-                                        !Number.isFinite(Number(ingredient.quantity)) ||
-                                        Number(ingredient.quantity) <= 0 ||
-                                        !ingredient.unit
-                                    )
+                                const invalid = attemptedSave && isIngredientInvalid(ingredient)
 
                                 return (
                                     <div
@@ -350,13 +276,8 @@ export default function RecipeEditorPage() {
                                                 name={ingredient.name}
                                                 selected={ingredient.usdaFdcId !== null}
                                                 label={`Ingredient ${index + 1} food search`}
-                                                onQueryChange={query => updateIngredient(ingredient.id, 'name', query)}
-                                                onSelect={food => setRecipe(previous => ({
-                                                    ...previous,
-                                                    ingredients: previous.ingredients.map(item => item.id === ingredient.id
-                                                        ? { ...item, name: food.name, usdaFdcId: food.usdaFdcId }
-                                                        : item),
-                                                }))}
+                                                onQueryChange={query => updateIngredient(ingredient.id, { name: query, usdaFdcId: null })}
+                                                onSelect={food => updateIngredient(ingredient.id, { name: food.name, usdaFdcId: food.usdaFdcId })}
                                             />
 
                                             <div className="grid grid-cols-2 gap-3">
@@ -370,11 +291,7 @@ export default function RecipeEditorPage() {
                                                         step="any"
                                                         value={ingredient.quantity}
                                                         onChange={event =>
-                                                            updateIngredient(
-                                                                ingredient.id,
-                                                                'quantity',
-                                                                event.target.value
-                                                            )
+                                                            updateIngredient(ingredient.id, { quantity: event.target.value })
                                                         }
                                                         placeholder="Amount"
                                                         aria-label={`Ingredient ${index + 1} quantity`}
@@ -389,11 +306,7 @@ export default function RecipeEditorPage() {
                                                     <select
                                                         value={ingredient.unit}
                                                         onChange={event =>
-                                                            updateIngredient(
-                                                                ingredient.id,
-                                                                'unit',
-                                                                event.target.value
-                                                            )
+                                                            updateIngredient(ingredient.id, { unit: event.target.value })
                                                         }
                                                         aria-label={`Ingredient ${index + 1} unit`}
                                                         className={inputClass}
@@ -434,7 +347,7 @@ export default function RecipeEditorPage() {
                             </div>
                         )}
 
-                        {ingredientsInvalid && recipe.ingredients.length === 0 && (
+                        {attemptedSave && ingredientsInvalid && recipe.ingredients.length === 0 && (
                             <p className="text-xs text-red-600">
                                 Add at least one ingredient.
                             </p>
@@ -456,10 +369,7 @@ export default function RecipeEditorPage() {
                             <button
                                 type="button"
                                 onClick={() =>
-                                    updateRecipe('instructions', [
-                                        ...recipe.instructions,
-                                        '',
-                                    ])
+                                    updateRecipe({ instructions: [...recipe.instructions, ''] })
                                 }
                                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-primary hover:bg-surface"
                             >

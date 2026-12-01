@@ -38,14 +38,15 @@ public class Food {
     @Column(columnDefinition = "TEXT")
     private String instructions;
 
+    // Number of portions produced by this food.
+    @Setter
+    @Column(name = "yield_servings", nullable = false)
+    private BigDecimal yieldServings = BigDecimal.ONE;
+
     // Null for shared or system foods.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
-
-    // Number of portions produced by this food.
-    @Column(name = "yield_servings", nullable = false)
-    private BigDecimal yieldServings = BigDecimal.ONE;
 
     // Required by JPA/Hibernate.
     protected Food() {
@@ -54,17 +55,5 @@ public class Food {
     public Food(String name, User user) {
         this.name = name;
         this.user = user;
-    }
-
-    // Custom setter preserves validation.
-    public void setYieldServings(BigDecimal yieldServings) {
-        if (yieldServings == null ||
-                yieldServings.signum() <= 0) {
-            throw new IllegalArgumentException(
-                    "Yield servings must be greater than zero"
-            );
-        }
-
-        this.yieldServings = yieldServings;
     }
 }

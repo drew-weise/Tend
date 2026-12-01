@@ -1,13 +1,13 @@
 
 import { ChevronRight, Utensils } from 'lucide-react'
-import type { SavedRecipe } from '../../../types/SavedRecipe'
+import type { Recipe } from '../../../types/Recipe.ts'
 
 type SavedRecipeCardProps = {
-    recipe: SavedRecipe
-    onClick?: (recipe: SavedRecipe) => void
+    recipe: Recipe
+    onClick?: (recipe: Recipe) => void
 }
 
-export default function SavedRecipeCard({
+export default function RecipeCard({
                                             recipe,
                                             onClick
                                         }: SavedRecipeCardProps) {

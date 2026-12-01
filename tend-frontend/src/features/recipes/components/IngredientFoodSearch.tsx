@@ -30,7 +30,6 @@ export default function IngredientFoodSearch({ name, selected, label, onQueryCha
                 const response = await apiFetch(
                     `/api/foods/search?q=${encodeURIComponent(query)}`, { signal: controller.signal }
                 )
-                if (!response.ok) throw new Error('Search failed')
                 const usda: { fdcId: string; description: string }[] = await response.json()
                 const foods: FoodResult[] = usda.map(food => ({
                     usdaFdcId: food.fdcId, name: food.description,

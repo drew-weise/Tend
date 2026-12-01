@@ -6,8 +6,6 @@ export default function ChatPage() {
         <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-canvas px-6">
 
             {/* Forest background */}
-
-
             <img
                 src={forest}
                 alt=""
@@ -19,8 +17,6 @@ export default function ChatPage() {
                     md:h-auto md:w-full
                 "
             />
-
-
 
             {/* Decorative vine */}
             <img

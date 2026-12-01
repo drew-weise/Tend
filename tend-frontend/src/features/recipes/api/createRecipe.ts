@@ -34,11 +34,5 @@ export async function createRecipe(
         body: JSON.stringify(recipe),
     })
 
-    if (!response.ok) {
-        throw new Error(
-            `Failed to create recipe (${response.status})`
-        )
-    }
-
     return response.json()
 }
