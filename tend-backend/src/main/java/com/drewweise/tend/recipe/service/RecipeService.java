@@ -8,7 +8,6 @@ import com.drewweise.tend.recipe.repository.RecipeIngredientRepository;
 import com.drewweise.tend.food.repository.FoodRepository;
 import com.drewweise.tend.recipe.dto.RecipeRequest;
 import com.drewweise.tend.recipe.dto.RecipeResponse;
-import com.drewweise.tend.recipe.model.SavedRecipe;
 import com.drewweise.tend.recipe.repository.RecipeRepository;
 import com.drewweise.tend.user.model.User;
 import com.drewweise.tend.user.repository.UserRepository;
@@ -20,7 +19,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Service
 public class RecipeService {

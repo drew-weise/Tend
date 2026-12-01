@@ -1,7 +1,6 @@
 
 package com.drewweise.tend.recipe.repository;
 
-import com.drewweise.tend.recipe.model.SavedRecipe;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
