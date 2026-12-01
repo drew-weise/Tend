@@ -17,8 +17,7 @@ public class UserService {
 
     @Transactional
     public User getOrCreateUser(String cognitoUserId) {
-        return userRepository.findByCognitoUserId(cognitoUserId)
-                .orElseGet(() ->
+        return userRepository.findByCognitoUserId(cognitoUserId).orElseGet(() ->
                         userRepository.save(new User(cognitoUserId))
                 );
     }

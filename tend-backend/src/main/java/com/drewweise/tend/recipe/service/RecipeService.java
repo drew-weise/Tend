@@ -3,8 +3,8 @@ package com.drewweise.tend.recipe.service;
 
 import com.drewweise.tend.food.model.Food;
 import com.drewweise.tend.usda.repository.UsdaFoodRepository;
-import com.drewweise.tend.recipe.model.RecipeFood;
-import com.drewweise.tend.recipe.repository.RecipeFoodRepository;
+import com.drewweise.tend.recipe.model.RecipeIngredient;
+import com.drewweise.tend.recipe.repository.RecipeIngredientRepository;
 import com.drewweise.tend.food.repository.FoodRepository;
 import com.drewweise.tend.preparation.model.FoodPreparation;
 import com.drewweise.tend.preparation.repository.FoodPreparationRepository;
@@ -29,7 +29,7 @@ public class RecipeService {
 
     private final RecipeRepository savedRecipeRepository;
     private final FoodRepository foodRepository;
-    private final RecipeFoodRepository recipeFoodRepository;
+    private final RecipeIngredientRepository recipeFoodRepository;
     private final FoodPreparationRepository foodPreparationRepository;
     private final UserRepository userRepository;
     private final UsdaFoodRepository usdaFoodRepository;
@@ -37,7 +37,7 @@ public class RecipeService {
     public RecipeService(
             RecipeRepository savedRecipeRepository,
             FoodRepository foodRepository,
-            RecipeFoodRepository recipeFoodRepository,
+            RecipeIngredientRepository recipeFoodRepository,
             FoodPreparationRepository foodPreparationRepository,
             UserRepository userRepository,
             UsdaFoodRepository usdaFoodRepository
@@ -125,7 +125,7 @@ public class RecipeService {
         // Store USDA references, quantities, and units for this recipe.
         for (RecipeRequest.IngredientRequest ingredient : request.ingredients()) {
 
-            RecipeFood relationship = new RecipeFood(
+            RecipeIngredient relationship = new RecipeIngredient(
                     recipe,
                     ingredient.usdaFdcId(),
                     ingredient.quantity(),
