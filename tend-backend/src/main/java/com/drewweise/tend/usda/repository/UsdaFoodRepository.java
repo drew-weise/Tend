@@ -6,7 +6,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public class UsdaFoodRepository {
@@ -21,32 +20,26 @@ public class UsdaFoodRepository {
 
     public List<UsdaFoodSearchResult> search(String query) {
         return jdbc.query("""
-                SELECT fdc_id, description, data_type
-                FROM food
-                WHERE MATCH(description) AGAINST (?)
+                SELECT fdc_id, description
+                FROM usda.food
+                WHERE to_tsvector('english', coalesce(description, ''))
+                      @@ plainto_tsquery('english', ?)
+                ORDER BY fdc_id
                 LIMIT 10
                 """,
                 (rs, rowNum) -> new UsdaFoodSearchResult(
                         rs.getString("fdc_id"),
-                        rs.getString("description"),
-                        rs.getString("data_type")
+                        rs.getString("description")
                 ),
                 query
         );
     }
 
-    public Optional<UsdaFoodSearchResult> findByFdcId(Long fdcId) {
-        return jdbc.query("""
-                SELECT fdc_id, description, data_type
-                FROM food
-                WHERE fdc_id = ?
-                """,
-                (rs, rowNum) -> new UsdaFoodSearchResult(
-                        rs.getString("fdc_id"),
-                        rs.getString("description"),
-                        rs.getString("data_type")
-                ),
-                fdcId.toString()
-        ).stream().findFirst();
+    public boolean existsByFdcId(Long fdcId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM usda.food WHERE fdc_id = ?)",
+                Boolean.class,
+                fdcId
+        ));
     }
 }

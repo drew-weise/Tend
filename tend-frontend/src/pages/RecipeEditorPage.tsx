@@ -5,7 +5,7 @@ import { useApi } from '../hooks/useApi'
 import { createRecipe } from '../features/recipes/api/createRecipe'
 import IngredientFoodSearch from '../features/recipes/components/IngredientFoodSearch'
 
-export interface RecipeFood {
+interface RecipeFood {
     id: string
     usdaFdcId: string | null
     name: string
@@ -13,7 +13,7 @@ export interface RecipeFood {
     unit: string
 }
 
-export interface RecipeDraft {
+interface RecipeDraft {
     name: string
     description: string
     servings: number

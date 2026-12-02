@@ -28,9 +28,7 @@ public class RecipeController {
     }
 
     @GetMapping
-    public List<RecipeResponse> getRecipes(
-            @AuthenticationPrincipal Jwt jwt
-    ) {
+    public List<RecipeResponse> getRecipes(@AuthenticationPrincipal Jwt jwt) {
         User user = userService.getOrCreateUser(jwt.getSubject());
 
         return recipeService.getRecipes(user.getUserId());
@@ -38,10 +36,7 @@ public class RecipeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RecipeResponse createRecipe(
-            @AuthenticationPrincipal Jwt jwt,
-            @RequestBody RecipeRequest request
-    ) {
+    public RecipeResponse createRecipe(@AuthenticationPrincipal Jwt jwt, @RequestBody RecipeRequest request) {
         User user = userService.getOrCreateUser(jwt.getSubject());
 
         return recipeService.createRecipe(user.getUserId(), request);

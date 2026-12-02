@@ -1,3 +1,4 @@
+import type { Recipe } from '../../../types/Recipe'
 
 export interface CreateRecipeRequest {
     name: string
@@ -11,12 +12,6 @@ export interface CreateRecipeRequest {
     instructions: string[]
 }
 
-export interface CreatedRecipeResponse {
-    id: number
-    foodId: number
-    name: string
-}
-
 type ApiFetch = (
     input: string,
     init?: RequestInit
@@ -25,7 +20,7 @@ type ApiFetch = (
 export async function createRecipe(
     apiFetch: ApiFetch,
     recipe: CreateRecipeRequest
-): Promise<CreatedRecipeResponse> {
+): Promise<Recipe> {
     const response = await apiFetch('/api/recipes', {
         method: 'POST',
         headers: {

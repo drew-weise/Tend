@@ -79,11 +79,10 @@
 			<optional>true</optional>
 		</dependency>
 
-		<!-- MySQL Connector/J: JDBC driver used to connect
-             Spring Boot to local or hosted MySQL databases. -->
+		<!-- PostgreSQL JDBC driver for Tend and USDA databases. -->
 		<dependency>
-			<groupId>com.mysql</groupId>
-			<artifactId>mysql-connector-j</artifactId>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 

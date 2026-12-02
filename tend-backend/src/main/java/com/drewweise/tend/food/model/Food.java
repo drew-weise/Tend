@@ -24,8 +24,7 @@ public class Food {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "food_id")
     private Integer foodId;
-
-    @Setter
+    
     @Column(name = "name", nullable = false)
     private String name;
 

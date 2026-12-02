@@ -41,7 +41,8 @@ public class RecipeService {
         return foodRepository.findByUser_UserId(userId)
                 .stream()
                 .map(food -> new RecipeResponse(
-                        food.getFoodId(), food.getName()
+                        food.getFoodId(),
+                        food.getName()
                 ))
                 .toList();
     }
@@ -67,6 +68,7 @@ public class RecipeService {
                 ));
 
         Food recipe = new Food(request.name().trim(), user);
+
         recipe.setDescription(request.description());
         recipe.setYieldServings(BigDecimal.valueOf(request.servings()));
 
@@ -85,7 +87,7 @@ public class RecipeService {
                     ingredient.quantity().signum() <= 0 ||
                     ingredient.unit() == null ||
                     ingredient.unit().isBlank() ||
-                    usdaFoodRepository.findByFdcId(ingredient.usdaFdcId()).isEmpty()) {
+                    !usdaFoodRepository.existsByFdcId(ingredient.usdaFdcId())) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "Invalid ingredient"
                 );
