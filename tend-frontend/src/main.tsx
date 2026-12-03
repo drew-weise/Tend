@@ -7,8 +7,8 @@ import App from './app/App.tsx'
 
 const cognitoAuthConfig = {
     authority: 'https://cognito-idp.us-east-2.amazonaws.com/us-east-2_rCmUkdvgz',
-    client_id: '2flp35c0kdfadenj5hgh07225a',
-    redirect_uri: 'http://localhost:5173',
+    client_id: "4ohfetffual4ev2tp5kfgphk5o",
+    redirect_uri: window.location.origin + '/',
     response_type: 'code',
     scope: 'email openid',
     onSigninCallback: () => {

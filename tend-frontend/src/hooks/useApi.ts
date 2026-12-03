@@ -2,7 +2,7 @@
 import { useCallback } from 'react'
 import { useAuth } from 'react-oidc-context'
 
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
 export function useApi() {
     const auth = useAuth()

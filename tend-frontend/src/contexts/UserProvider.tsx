@@ -30,7 +30,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         async function loadUser() {
             try {
                 const response = await fetch(
-                    'http://localhost:8080/api/users/me',
+                    `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/users/me`,
                     {
                         headers: {Authorization: `Bearer ${accessToken}`},
                         signal: controller.signal
